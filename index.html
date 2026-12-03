@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghaly Home Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the company's own studio desk — confident, black and yellow, no decoration beyond the brand.
+   IDEA: a drawing-office tool rack: three instruments on the wall, take one down or two together.
+   PICTURE: three large drawn instruments — the BOQ sheet, the 3D room, and room-plus-sheet joined by a measuring line.
+   COLOUR and TYPE: Ghaly black #000, brand yellow #F5E603, white; Bebas Neue titles, DM Sans text (the brand's own).
+   LAYOUT: one first screen — title, project picker, three tall cards; then a work view with one bar and the tools side by side. */
+:root{--y:#F5E603;--bg:#000;--p:#0d0d0d;--p2:#161616;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.2);--mut:#8d8d8d;--ink:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer;background:none;border:0;padding:0}
+.brand img{width:34px;height:34px;border-radius:7px;display:block}
+.brand b{font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:.06em}.brand b span{color:var(--y)}
+/* landing */
+#home{min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(4vw,16px);border-bottom:1px solid var(--line)}
+.top small{color:var(--mut);font-size:13px}
+.hero{padding:clamp(28px,4vw,56px) max(4vw,16px) 18px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;max-width:1320px;width:100%;margin:0 auto}
+h1{font:400 clamp(44px,6vw,80px)/.95 'Bebas Neue',sans-serif;letter-spacing:.01em;margin:0;text-wrap:balance}
+.hero p{margin:10px 0 0;color:#c9c9c9;max-width:52ch}
+.proj{display:flex;flex-direction:column;gap:6px;min-width:280px}
+.proj label{font-size:13px;color:var(--mut)}
+select{background:var(--p2);border:1px solid var(--line2);border-radius:10px;padding:11px 38px 11px 13px;font-size:16px;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0L6 8L12 0' fill='%23F5E603'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+select:focus-visible,button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:18px max(4vw,16px) 28px;max-width:1320px;width:100%;margin:0 auto;flex:1}
+.card{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--p);border:1px solid var(--line2);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;transition:transform .25s,border-color .25s;min-height:420px}
+.card:hover{border-color:var(--y);transform:translateY(-3px)}
+.card .pic{flex:1;min-height:220px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 100%,#1d1d1d,#0b0b0b)}
+.card .pic svg{width:min(86%,340px);height:auto}
+.card .txt{padding:20px 22px 22px;border-top:1px solid var(--line)}
+.card h2{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;margin:0 0 8px}
+.card p{margin:0;color:#c4c4c4;font-size:15px}
+.card .go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--y)}
+.card.main{background:var(--y);color:#000;border-color:var(--y)}
+.card.main .pic{background:radial-gradient(120% 90% at 50% 100%,#fff7a0,#f5e603)}
+.card.main .txt{border-color:rgba(0,0,0,.15)}.card.main p{color:#2b2b00}.card.main .go{color:#000}
+.tag{position:absolute;top:14px;left:14px;background:#000;color:var(--y);font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px}
+.foot{padding:14px max(4vw,16px) 22px;color:#6f6f6f;font-size:13px;max-width:1320px;width:100%;margin:0 auto}
+/* work view */
+#work{position:fixed;inset:0;display:none;flex-direction:column;background:#000}
+body.working #work{display:flex} body.working #home{display:none}
+.bar{height:58px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:#000}
+body.m-boq #bSave3d,body.m-plan #bSave3d{display:none!important}
+.vtitle{font:400 22px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;color:var(--y);white-space:nowrap}
+.seg{display:flex;background:var(--p2);border:1px solid var(--line2);border-radius:11px;padding:3px}
+.seg button{background:none;border:0;border-radius:8px;padding:8px 13px;font-size:14px;font-weight:500;cursor:pointer;color:#cfcfcf;white-space:nowrap}
+.seg button.on{background:var(--y);color:#000;font-weight:700}
+.bar select{padding:8px 34px 8px 11px;font-size:14px;max-width:240px}
+.sp{flex:1}
+.chip{font-size:13px;color:var(--mut);white-space:nowrap}.chip b{margin-left:5px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+.send{background:var(--y);color:#000;border:0;border-radius:9px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.send.stale{box-shadow:0 0 0 3px rgba(245,230,3,.35)}
+.send:disabled{opacity:.45;cursor:default}
+.frames{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;position:relative}
+.frames iframe{border:0;width:100%;height:100%;display:none;background:#000}
+body.m-boq #fBoq,body.m-model #fView,body.m-plan #fPlan{display:block}
+body.m-both .frames{grid-template-columns:minmax(0,var(--split,58fr)) 8px minmax(0,var(--rest,42fr))}
+body.m-both #fView,body.m-both #fBoq{display:block}
+#div{display:none;cursor:col-resize;background:#111;border-inline:1px solid var(--line);position:relative}
+#div::after{content:'';position:absolute;inset:45% 2px;border-radius:2px;background:var(--y)}
+body.m-both #div{display:block}
+body.m-both #fView{grid-column:1}body.m-both #div{grid-column:2}body.m-both #fBoq{grid-column:3}
+body.dragging iframe{pointer-events:none}
+.only-both{display:none}body.m-both .only-both{display:inline-flex}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:var(--y);color:#000;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}.card{min-height:0;flex-direction:row}.card .pic{flex:0 0 40%;min-height:160px}.card .txt{border-top:0;border-left:1px solid var(--line)}.card.main .txt{border-color:rgba(0,0,0,.15)}}
+@media(max-width:820px){body.m-both .frames{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}body.m-both #fView{grid-column:1;grid-row:1}body.m-both #fBoq{grid-column:1;grid-row:2;border-top:2px solid var(--y)}body.m-both #div{display:none}
+ .bar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:8px}.brand b,.chip.m{display:none}.bar select{max-width:150px}}
+@media(max-width:600px){.card{flex-direction:column}.card .pic{flex:none;min-height:150px}.card .txt{border-left:0;border-top:1px solid var(--line)}.proj{min-width:0;width:100%}.seg button{padding:7px 9px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.card,.toast{transition:none}}
+/* ---------- online: sign-in, projects, rates, team ---------- */
+[hidden]{display:none!important}
+#auth,#app{display:none;min-height:100%}
+.err.ok{color:var(--y)}
+body.v-auth #auth{display:grid}body.v-app #app{display:flex}
+body.v-auth #home,body.v-app #home{display:none}
+#auth{place-items:center;padding:24px}
+.authbox{width:min(420px,100%);background:var(--p);border:1px solid var(--line2);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.authbox h1{font-size:44px}.authbox p{margin:0;color:#bdbdbd}
+.fld{display:flex;flex-direction:column;gap:6px}.fld label{font-size:13px;color:var(--mut)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=tel],textarea{background:var(--p2);border:1px solid var(--line2);border-radius:10px;padding:11px 13px;font-size:16px;width:100%}
+input:focus-visible,textarea:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+textarea{resize:vertical;min-height:80px}
+.btn{background:var(--p2);border:1px solid var(--line2);border-radius:10px;padding:10px 15px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:44px}
+.btn:hover{border-color:#555}.btn.y{background:var(--y);color:#000;border-color:var(--y);font-weight:700}.btn.y:hover{background:#fff;border-color:#fff}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px}.btn.danger{color:#ffb4a8;border-color:#5a2a2a}
+.btn:disabled{opacity:.45;cursor:default}
+.err{color:#ff9c8f;font-size:14px;min-height:20px}
+#app{flex-direction:column}
+.nav{display:flex;align-items:center;gap:6px;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.nav .tabs{display:flex;gap:4px;margin-left:14px}
+.nav .tabs a{color:#cfcfcf;text-decoration:none;padding:9px 13px;border-radius:9px;font-weight:500}
+.nav .tabs a.on{background:var(--p2);color:#fff;box-shadow:inset 0 -2px 0 var(--y)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px}
+.page{display:none;padding:clamp(20px,3vw,40px) max(3vw,14px);max-width:1320px;width:100%;margin:0 auto}
+.page.on{display:block}
+.ph{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{font-size:clamp(40px,5vw,60px)}.ph p{margin:6px 0 0;color:#bdbdbd}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input{width:240px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{background:var(--p2);border:1px solid var(--line2);border-radius:99px;padding:7px 13px;font-size:14px;cursor:pointer;color:#d6d6d6}
+.chips button.on{background:var(--y);color:#000;border-color:var(--y);font-weight:700}
+.chips button i{font-style:normal;opacity:.65;margin-left:4px}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:9px 10px;border-bottom:1px solid var(--line2)}
+.t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tr.row:hover td{background:#0b0b0b}
+.pname b{display:block;font-weight:700}.pname small{color:var(--mut)}
+.t select{padding:6px 30px 6px 10px;font-size:14px;background-position:right 10px center}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:#222;color:#ddd;white-space:nowrap}
+.st.signed,.st.on-site{background:var(--y);color:#000}.st.handed-over{background:#2f5a2f;color:#e6ffe6}.st.lost{background:#3a1d1d;color:#ffb4a8}.st.quoted{background:#fff;color:#000}
+.opens{display:flex;gap:6px;justify-content:flex-end}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.card2{background:var(--p);border:1px solid var(--line2);border-radius:14px;padding:18px}
+.mults{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.mults input{text-align:right}
+details.trade{border:1px solid var(--line2);border-radius:14px;margin-bottom:12px;background:var(--p);overflow:hidden}
+details.trade summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.trade summary::-webkit-details-marker{display:none}
+details.trade summary b{font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:.03em}
+details.trade summary span{color:var(--mut);font-size:14px}
+details.trade .t{border-top:1px solid var(--line)}
+.rate-in{width:120px!important;text-align:right;padding:8px 10px!important;font-variant-numeric:tabular-nums}
+.ar{display:block;color:var(--mut);font-size:13px;direction:rtl;text-align:left;unicode-bidi:plaintext}
+.fx{font-size:12px;color:var(--y);font-weight:700}
+.addrow td{background:#0a0a0a}.addrow input{font-size:14px;padding:8px 10px}
+.saved{color:var(--y);font-size:12px;margin-left:6px}
+/* modal + drawer */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.mbox{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--p);border:1px solid var(--line2);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mbox h2{font:400 34px/1 'Bebas Neue',sans-serif;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap}.seg2 button{background:var(--p2);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;cursor:pointer}.seg2 button.on{background:var(--y);color:#000;border-color:var(--y);font-weight:700}
+.row-end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);background:#0b0b0b;border-left:1px solid var(--line2);z-index:5;display:none;flex-direction:column;overflow:auto;padding:18px;gap:12px}
+.drawer.on{display:flex}
+.drawer h3{font:400 28px/1 'Bebas Neue',sans-serif;margin:0}
+.vlist{display:flex;flex-direction:column}
+.vitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vitem small{color:var(--mut);display:block}
+.kind{font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:#222}.kind.boq{background:var(--y);color:#000}
+.pjt{display:flex;flex-direction:column;line-height:1.15;max-width:260px}.pjt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pjt small{color:var(--mut);font-size:12px}
+.dot::after{content:' •';color:var(--y)}
+.over{position:absolute;inset:0;display:none;place-items:center;background:#050505;z-index:3;padding:20px}
+.over.on{display:grid}
+.over .card2{max-width:440px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.htabs{display:flex;gap:4px;margin-left:18px;margin-right:auto}.htabs a{color:#cfcfcf;text-decoration:none;padding:9px 13px;border-radius:9px;font-weight:500}.htabs a:hover{background:var(--p2);color:#fff}
+body:not(.admin) .admin-only{display:none!important}
+a.web{color:var(--y);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;padding:8px 4px}a.web:hover{text-decoration:underline}
+.online-only{display:none}body.online .online-only{display:inline-flex}body.online .top .online-only{display:flex}body.online .offline-only{display:none}
+body.ro .edit-only{display:none!important}
+@media(max-width:820px){.bar a.web{display:none}}
+@media(max-width:700px){.top{flex-wrap:wrap}.htabs{order:3;width:100%;margin:0}.top .who .whoN{display:none}}
+@media(max-width:700px){.mults,.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tools input{width:100%}.nav .tabs{margin-left:0;order:3;width:100%}.t .hide-s{display:none}}
+</style>
+</head>
+<body>
+<section id="home">
+ <div class="top">
+  <button class="brand" data-go="home" aria-label="Ghaly Home Studio"><img class="lg" alt=""><b>GHALY <span>HOME</span></b></button>
+  <small class="offline-only">Design office tools</small>
+  <nav class="tabs online-only htabs"><a href="#projects">Projects</a><a href="#rates">Rates</a><a href="#team" class="admin-only">Team</a></nav>
+  <div class="who online-only"><span class="whoN"></span><button class="btn sm acctB">Account</button></div>
+ </div>
+ <div class="hero">
+  <div>
+   <h1>What are we preparing today?</h1>
+   <p>Price it, show it, or both — the 3D model measures every floor, wall and ceiling and fills the BOQ for you.</p>
+  </div>
+  <div class="proj">
+   <label for="pSel"><span class="offline-only">Project for the 3D model</span><span class="online-only">Project</span></label>
+   <select id="pSel"></select>
+   <button class="btn" id="bPlanStart" style="margin-top:6px">Turn a floor plan into 3D →</button>
+  </div>
+ </div>
+ <div class="cards">
+  <button class="card" data-go="boq">
+   <div class="pic"><svg viewBox="0 0 300 220" aria-hidden="true"><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e9e9"/></linearGradient></defs>
+    <ellipse cx="150" cy="205" rx="95" ry="9" fill="#000" opacity=".5"/>
+    <g transform="rotate(-6 150 110)"><rect x="78" y="22" width="150" height="182" rx="6" fill="#cfcfcf"/></g>
+    <rect x="72" y="16" width="156" height="186" rx="6" fill="url(#pg)"/>
+    <rect x="72" y="16" width="156" height="34" rx="6" fill="#000"/><rect x="72" y="40" width="156" height="10" fill="#000"/>
+    <rect x="84" y="27" width="12" height="12" rx="2" fill="#F5E603"/><rect x="102" y="29" width="70" height="8" rx="2" fill="#F5E603"/>
+    <g fill="#bdbdbd"><rect x="84" y="64" width="80" height="6" rx="2"/><rect x="84" y="82" width="64" height="6" rx="2"/><rect x="84" y="100" width="88" height="6" rx="2"/><rect x="84" y="118" width="56" height="6" rx="2"/><rect x="84" y="136" width="76" height="6" rx="2"/></g>
+    <g fill="#6d6d6d"><rect x="184" y="64" width="32" height="6" rx="2"/><rect x="190" y="82" width="26" height="6" rx="2"/><rect x="180" y="100" width="36" height="6" rx="2"/><rect x="192" y="118" width="24" height="6" rx="2"/><rect x="186" y="136" width="30" height="6" rx="2"/></g>
+    <rect x="84" y="160" width="132" height="28" rx="3" fill="#F5E603"/><rect x="92" y="170" width="40" height="8" rx="2" fill="#000"/><rect x="170" y="168" width="38" height="12" rx="2" fill="#000"/>
+   </svg></div>
+   <div class="txt"><h2>BOQ</h2><p>Trade-by-trade bilingual bill of quantities at Egyptian market rates, from a brief or floor plans.</p><span class="go">Open BOQ builder →</span></div>
+  </button>
+  <button class="card" data-go="model">
+   <div class="pic"><svg viewBox="0 0 300 220" aria-hidden="true">
+    <ellipse cx="150" cy="200" rx="110" ry="10" fill="#000" opacity=".55"/>
+    <polygon points="150,190 260,135 150,80 40,135" fill="#8a6a49"/><polygon points="150,184 250,135 150,86 50,135" fill="#a7835d"/>
+    <polygon points="40,135 150,80 150,20 40,75" fill="#e9e4dc"/><polygon points="150,80 260,135 260,75 150,20" fill="#cfc8bd"/>
+    <polygon points="175,62 238,94 238,60 175,28" fill="#9fc3d6" opacity=".85"/><polygon points="175,62 238,94 238,92 175,60" fill="#fff" opacity=".5"/>
+    <polygon points="62,100 120,71 120,58 62,87" fill="#5b3f2b"/>
+    <polygon points="112,150 168,122 196,136 140,164" fill="#dcd6cc"/><polygon points="140,164 196,136 196,146 140,174" fill="#b9b2a7"/><polygon points="112,150 140,164 140,174 112,160" fill="#cbc4ba"/>
+    <polygon points="112,150 168,122 168,108 112,136" fill="#e7e2d9"/>
+    <polygon points="150,20 260,75 260,78 150,23" fill="#F5E603"/>
+   </svg></div>
+   <div class="txt"><h2>3D model</h2><p>Walk the client through the space, change finishes, ceilings and feature walls, and export the PDF presentation.</p><span class="go">Open 3D model →</span></div>
+  </button>
+  <button class="card main" data-go="both">
+   <span class="tag">Recommended</span>
+   <div class="pic"><svg viewBox="0 0 300 220" aria-hidden="true">
+    <ellipse cx="140" cy="202" rx="118" ry="10" fill="#000" opacity=".25"/>
+    <polygon points="110,190 200,145 110,100 20,145" fill="#8a6a49"/><polygon points="110,185 192,145 110,105 28,145" fill="#a7835d"/>
+    <polygon points="20,145 110,100 110,50 20,95" fill="#fff"/><polygon points="110,100 200,145 200,95 110,50" fill="#e6e0d6"/>
+    <polygon points="80,150 122,129 144,140 102,161" fill="#3a3a3a"/>
+    <g transform="translate(176 40)"><rect x="6" y="6" width="104" height="132" rx="5" fill="#000" opacity=".25"/><rect width="104" height="132" rx="5" fill="#fff"/><rect width="104" height="24" rx="5" fill="#000"/><rect y="16" width="104" height="8" fill="#000"/>
+     <rect x="9" y="8" width="44" height="7" rx="2" fill="#F5E603"/><g fill="#c4c4c4"><rect x="9" y="36" width="52" height="5" rx="2"/><rect x="9" y="50" width="40" height="5" rx="2"/><rect x="9" y="64" width="58" height="5" rx="2"/><rect x="9" y="78" width="46" height="5" rx="2"/></g>
+     <g fill="#555"><rect x="74" y="36" width="21" height="5" rx="2"/><rect x="78" y="50" width="17" height="5" rx="2"/><rect x="72" y="64" width="23" height="5" rx="2"/><rect x="76" y="78" width="19" height="5" rx="2"/></g>
+     <rect x="9" y="104" width="86" height="18" rx="3" fill="#000"/><rect x="58" y="109" width="31" height="8" rx="2" fill="#F5E603"/></g>
+    <path d="M150 120 C 168 112, 168 96, 182 92" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="6 5"/><polygon points="186,90 176,86 178,97" fill="#000"/>
+    <g fill="#000"><rect x="20" y="198" width="90" height="3"/><rect x="20" y="193" width="3" height="13"/><rect x="107" y="193" width="3" height="13"/></g>
+   </svg></div>
+   <div class="txt"><h2>3D + BOQ</h2><p>Model and BOQ side by side. One click sends the measured areas, floors, ceilings, doors and joinery into the BOQ brief.</p><span class="go">Open both →</span></div>
+  </button>
+ </div>
+ <div class="foot offline-only">BOQ “Generate” calls Claude through the Ghaly Home proxy — that works on the hosted copy (GitHub Pages). Inside the Claude app use the BOQ's manual mode: copy the prompt, paste the result back.</div>
+</section>
+
+<section id="auth">
+ <form class="authbox" id="authForm" novalidate>
+  <button type="button" class="brand" aria-hidden="true" tabindex="-1"><img class="lg" alt=""><b>GHALY <span>HOME</span></b></button>
+  <h1 id="aTitle">Sign in</h1>
+  <p id="aSub">Use the email and password your admin gave you.</p>
+  <div class="fld" id="aNameF" hidden><label for="aName">Your name</label><input type="text" id="aName" autocomplete="name"></div>
+  <div class="fld"><label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="username"></div>
+  <div class="fld"><label for="aPass">Password</label><input type="password" id="aPass" autocomplete="current-password"></div>
+  <div class="err" id="aErr" role="alert"></div>
+  <button class="btn y" id="aGo" type="submit">Sign in</button>
+  <button class="btn" type="button" id="aOffline">Continue without signing in (this device only)</button>
+ </form>
+</section>
+
+<section id="app">
+ <div class="nav">
+  <button class="brand" data-go="home"><img class="lg" alt=""><b>GHALY <span>HOME</span></b></button>
+  <nav class="tabs"><a href="#" data-p="home">Start</a><a href="#projects" data-p="projects">Projects</a><a href="#rates" data-p="rates">Rates</a><a href="#team" data-p="team" id="tabTeam" class="admin-only">Team</a></nav>
+  <div class="who"><span id="whoName"></span><button class="btn sm" id="bAcct">Account</button></div>
+ </div>
+
+ <div class="page" id="pg-projects">
+  <div class="ph">
+   <div><h1>Projects</h1><p id="pSum">Every client, model and BOQ in one place.</p></div>
+   <div class="tools"><input type="text" id="pSearch" placeholder="Search name, client, location" aria-label="Search projects"><button class="btn y edit-only" id="bNew">New project</button></div>
+  </div>
+  <div class="chips" id="pChips"></div>
+  <div class="scroll"><table class="t stack" id="pTable"><thead><tr><th>Project</th><th>Status</th><th class="n hide-s">Area</th><th class="n">BOQ total</th><th class="hide-s">Updated</th><th class="n">Open</th></tr></thead><tbody></tbody></table></div>
+  <div class="empty" id="pEmpty" hidden></div>
+ </div>
+
+ <div class="page" id="pg-rates">
+  <div class="ph">
+   <div><h1>Rate library</h1><p id="rSub">The prices every BOQ uses. Change a rate once and the next BOQ uses it.</p></div>
+   <div class="tools"><input type="text" id="rSearch" placeholder="Search items" aria-label="Search rates"><button class="btn" id="bHist">Change history</button></div>
+  </div>
+  <div class="card2" style="margin-bottom:20px">
+   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>Finish level multipliers</b><span style="color:var(--mut);font-size:14px">Applied to every rate not marked fixed. Premium is the base.</span></div>
+   <div class="mults" id="mults"></div>
+  </div>
+  <div id="rList"></div>
+ </div>
+
+ <div class="page" id="pg-team">
+  <div class="ph"><div><h1>Team</h1><p>Admins edit rates and the team. Editors work on projects. Viewers can only look.</p></div></div>
+  <div class="scroll"><table class="t stack" id="uTable"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th class="n">Password</th></tr></thead><tbody></tbody></table></div>
+  <div class="card2" style="margin-top:20px">
+   <b>Add a team member</b>
+   <div class="g2" style="margin-top:12px">
+    <div class="fld"><label for="nuName">Name</label><input type="text" id="nuName"></div>
+    <div class="fld"><label for="nuEmail">Email</label><input type="email" id="nuEmail"></div>
+    <div class="fld"><label for="nuRole">Role</label><select id="nuRole"><option value="editor">Editor</option><option value="viewer">Viewer</option><option value="admin">Admin</option></select></div>
+    <div class="fld"><label for="nuPass">Temporary password</label><input type="text" id="nuPass"></div>
+   </div>
+   <div class="err" id="nuErr"></div>
+   <div class="row-end"><button class="btn y" id="bAddUser">Add member</button></div>
+  </div>
+ </div>
+</section>
+
+<div class="modal" id="mNew" role="dialog" aria-modal="true" aria-labelledby="mNewT"><div class="mbox">
+ <h2 id="mNewT">New project</h2>
+ <div class="fld"><label for="nName">Project name</label><input type="text" id="nName" placeholder="Villa 12 — Yasmine 4"></div>
+ <div class="g2">
+  <div class="fld"><label for="nClient">Client</label><input type="text" id="nClient"></div>
+  <div class="fld"><label for="nPhone">Phone</label><input type="tel" id="nPhone"></div>
+  <div class="fld"><label for="nLoc">Location</label><input type="text" id="nLoc"></div>
+  <div class="fld"><label for="nFinish">Finish level</label><select id="nFinish"><option>Economy</option><option>Mid-range</option><option selected>Premium</option><option>Luxury</option></select></div>
+ </div>
+ <div class="fld"><label>Starting 3D model</label><div class="seg2" id="nStart"><button data-s="none" class="on">None yet</button><button data-s="plan">From floor plan (AI)</button><button data-s="file">Upload layout file</button><button data-s="el-obour">Copy El Obour</button><button data-s="demo">Copy demo</button></div><small id="nFileName" style="color:var(--mut)"></small></div>
+ <div class="err" id="nErr"></div>
+ <div class="row-end"><button class="btn" data-close>Cancel</button><button class="btn y" id="nGo">Create project</button></div>
+</div></div>
+
+<div class="modal" id="mAcct" role="dialog" aria-modal="true" aria-labelledby="mAcctT"><div class="mbox">
+ <h2 id="mAcctT">Account</h2>
+ <p id="acctInfo" style="margin:0;color:#bdbdbd"></p>
+ <div class="fld"><label for="acPass">New password</label><input type="password" id="acPass" autocomplete="new-password"></div>
+ <div class="err" id="acErr"></div>
+ <div class="row-end"><button class="btn danger" id="bOut">Sign out</button><button class="btn" data-close>Close</button><button class="btn y" id="bPass">Change password</button></div>
+</div></div>
+
+<div class="modal" id="mHist" role="dialog" aria-modal="true" aria-labelledby="mHistT"><div class="mbox">
+ <h2 id="mHistT">Rate changes</h2>
+ <div class="scroll"><table class="t" id="hTable"><thead><tr><th>When</th><th>Item</th><th class="n">From</th><th class="n">To</th><th>By</th></tr></thead><tbody></tbody></table></div>
+ <div class="row-end"><button class="btn" data-close>Close</button></div>
+</div></div>
+<section id="work">
+ <div class="bar">
+  <button class="brand" data-go="home" title="Back"><img class="lg" alt=""><b>GHALY <span>HOME</span></b></button>
+  <button class="btn sm" data-go="home" id="bBack">← Back</button>
+  <b class="vtitle" id="vTitle"></b>
+  <select id="pSel2" aria-label="Project" class="offline-only"></select>
+  <div class="pjt online-only"><b id="wName"></b><small id="wMeta"></small></div>
+  <select id="wStatus" class="online-only edit-only" aria-label="Project status"></select>
+  <span class="sp"></span>
+  <span class="chip m only-both">BOQ <b id="cBoq">—</b></span>
+  <button class="btn sm online-only edit-only" id="bSave3d" title="Save the 3D model to this project">Save 3D</button>
+  <button class="btn sm online-only" id="bProj">Project</button>
+  <button class="send only-both" id="send" disabled>Fill BOQ from model</button>
+ </div>
+ <div class="frames">
+  <iframe id="fPlan" title="Floor plan to 3D"></iframe><iframe id="fView" title="3D model" allow="fullscreen"></iframe><div id="div" role="separator" aria-label="Resize"></div><iframe id="fBoq" title="BOQ builder"></iframe>
+  <div class="over" id="noModel"><div class="card2"><b style="font:400 30px/1 'Bebas Neue',sans-serif">No 3D model yet</b><span style="color:#bdbdbd">Upload the developer's floor plan (PDF or image) — AI traces the walls, doors and rooms and builds the 3D model.</span><div class="row-end" style="justify-content:center"><button class="btn y edit-only" id="bFromPlan">Upload floor plan (AI)</button><button class="btn edit-only" id="bUpL">Upload layout file</button><button class="btn edit-only" id="bSample">Start from El Obour sample</button></div></div></div>
+  <aside class="drawer" id="drawer">
+   <div style="display:flex;justify-content:space-between;align-items:center"><h3>Project</h3><button class="btn sm" id="dClose">Close</button></div>
+   <div class="fld"><label for="dName">Name</label><input type="text" id="dName"></div>
+   <div class="g2">
+    <div class="fld"><label for="dClient">Client</label><input type="text" id="dClient"></div>
+    <div class="fld"><label for="dPhone">Phone</label><input type="tel" id="dPhone"></div>
+    <div class="fld"><label for="dLoc">Location</label><input type="text" id="dLoc"></div>
+    <div class="fld"><label for="dFinish">Finish level</label><select id="dFinish"><option>Economy</option><option>Mid-range</option><option>Premium</option><option>Luxury</option></select></div>
+   </div>
+   <div class="fld"><label for="dNotes">Notes</label><textarea id="dNotes"></textarea></div>
+   <div class="row-end edit-only"><button class="btn y" id="dSave">Save details</button></div>
+   <button class="btn edit-only" id="dPlan">Edit walls &amp; rooms on the plan</button>
+   <b style="margin-top:8px">Saved versions</b>
+   <div class="vlist" id="vList"></div>
+   <div class="row-end" style="margin-top:auto"><button class="btn danger sm" id="dDel" hidden>Delete project</button></div>
+  </aside>
+ </div>
+</section>
+<input type="file" id="lfile" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const LOGO = 'data:image/png;base64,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';
+const API = String(window.GHALY_API || '').replace(/\/+$/, '');
+const SAMPLES = [{ id: 'el-obour', name: 'El Obour Apartment — Dr. Akram' }, { id: 'demo', name: 'Demo apartment' }];
+const STATUS = [['lead', 'Lead'], ['design', 'Design'], ['quoted', 'Quoted'], ['signed', 'Signed'], ['on-site', 'On site'], ['handed-over', 'Handed over'], ['lost', 'Lost']];
+const SL = Object.fromEntries(STATUS);
+const $ = id => document.getElementById(id), qa = s => document.querySelectorAll(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const egp = n => n == null ? '—' : n >= 1e6 ? 'EGP ' + (n / 1e6).toFixed(2) + 'M' : 'EGP ' + Math.round(n / 1e3) + 'K';
+const egpFull = n => n == null ? '—' : 'EGP ' + Math.round(n).toLocaleString('en-US');
+const when = s => { if (!s) return ''; const d = new Date(String(s).replace(' ', 'T') + 'Z'); return isNaN(d) ? s : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+qa('img.lg').forEach(i => i.src = LOGO);
+let tT = 0; const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 2400); };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------------- state ---------------- */
+const st = { online: false, token: ls.get('ghaly-token'), user: null, projects: [], filter: 'all', cur: null, rates: [], mult: {}, users: [],
+  mode: 'home', project: 'el-obour', custom: null, viewReady: false, boqReady: false, briefSent: false, stale: false, dirty: false, loadedLayout: null, vcache: {} };
+const p0 = ls.get('ghaly-hub-project'); if (SAMPLES.some(x => x.id === p0)) st.project = p0;
+const canEdit = () => !st.online || ['editor', 'admin'].includes(st.user?.role);
+const isAdmin = () => st.user?.role === 'admin';
+
+/* ---- preview mode: same screens, data kept in this browser (no server) ---- */
+const DEMO = API === 'demo';
+const mem = {}; const dget = k => { try { const v = localStorage.getItem('ghaly-demo-' + k); return v ? JSON.parse(v) : mem[k]; } catch (e){ return mem[k]; } };
+const dset = (k, v) => { mem[k] = v; try { localStorage.setItem('ghaly-demo-' + k, JSON.stringify(v)); } catch (e){} };
+const nowS = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+async function demoInit(){
+  if (dget('ready') && !dget('clean1')){ dset('users', (dget('users') || []).filter(u => !['raffat@ghalyhome.com', 'haitham@ghalyhome.com'].includes(u.email))); dset('clean1', 1); }
+  if (dget('ready')) return;
+  dset('clean1', 1);
+  const seed = await (await fetch('layouts/rates-seed.json')).json();
+  dset('rates', seed.map(r => ({ ...r, updated_at: nowS(), updated_by_name: '' })));
+  dset('mult', { Economy: .65, 'Mid-range': .8, Premium: 1, Luxury: 1.4 });
+  dset('users', [{ id: 1, name: 'Ghaly', email: 'ghaly@ghalyhome.com', role: 'admin', active: true }]);
+  const ob = await (await fetch('layouts/el-obour.json')).json();
+  dset('versions', [{ id: 1, project_id: 1, kind: 'layout', label: 'Initial layout', total: null, data: ob, created_at: nowS(), created_by_name: 'Ghaly' }]);
+  dset('projects', [
+    { id: 1, name: 'El Obour Apartment', client: 'Dr. Akram', phone: '', location: 'El Obour City', finish: 'Premium', status: 'design', notes: '', area: 78, latest_layout: 1, latest_boq: null, boq_total: null, created_at: nowS(), updated_at: nowS(), created_by_name: 'Ghaly' },
+    { id: 2, name: 'Villa 12 — Yasmine 4', client: 'Mr. Hassan', phone: '', location: 'New Cairo', finish: 'Luxury', status: 'lead', notes: 'Sample entry', area: null, latest_layout: null, latest_boq: null, boq_total: null, created_at: nowS(), updated_at: nowS(), created_by_name: 'Ghaly' }]);
+  dset('hist', []); dset('seq', 10); dset('ready', 1);
+}
+async function demoApi(path, opt){
+  await demoInit();
+  const m = opt.method || 'GET', b = opt.body || {}, P = dget('projects'), V = dget('versions'), id = () => { const n = dget('seq') + 1; dset('seq', n); return n; };
+  const full = pid => { const p = P.find(x => x.id === pid); return p && { ...p, versions: V.filter(v => v.project_id === pid).sort((a, c) => c.id - a.id).map(({ data, ...v }) => v) }; };
+  let r;
+  if (path === '/api/health') return { ok: true, needsSetup: false };
+  if (path === '/api/me' || path === '/api/login' || path === '/api/setup') return { token: 'demo', user: dget('users')[0] };
+  if (path === '/api/me/password') return { ok: true };
+  if (path === '/api/projects' && m === 'GET') return { projects: [...P].sort((a, c) => c.updated_at.localeCompare(a.updated_at)) };
+  if (path === '/api/projects' && m === 'POST'){ const p = { id: id(), name: b.name, client: b.client || '', phone: b.phone || '', location: b.location || '', finish: b.finish || 'Premium', status: 'lead', notes: '', area: null, latest_layout: null, latest_boq: null, boq_total: null, created_at: nowS(), updated_at: nowS(), created_by_name: 'Ghaly' }; P.push(p); dset('projects', P); if (b.layout) return demoApi('/api/projects/' + p.id + '/versions', { method: 'POST', body: { kind: 'layout', label: 'Initial layout', data: b.layout } }); return { project: full(p.id) }; }
+  if ((r = path.match(/^\/api\/projects\/(\d+)$/))){ const pid = +r[1], p = P.find(x => x.id === pid); if (!p) throw new Error('Project not found');
+    if (m === 'GET') return { project: full(pid) };
+    if (m === 'PUT'){ Object.assign(p, b, { updated_at: nowS() }); dset('projects', P); return { project: full(pid) }; }
+    if (m === 'DELETE'){ dset('projects', P.filter(x => x.id !== pid)); dset('versions', V.filter(v => v.project_id !== pid)); return { ok: true }; } }
+  if ((r = path.match(/^\/api\/projects\/(\d+)\/versions$/))){ const pid = +r[1], p = P.find(x => x.id === pid), v = { id: id(), project_id: pid, kind: b.kind, label: b.label || '', total: b.total ?? null, data: b.data, created_at: nowS(), created_by_name: 'Ghaly' };
+    V.push(v); if (b.kind === 'layout'){ p.latest_layout = v.id; if (b.area) p.area = b.area; } else { p.latest_boq = v.id; p.boq_total = b.total ?? p.boq_total; } p.updated_at = nowS();
+    try { dset('versions', V); } catch (e){} dset('projects', P); const { data, ...vv } = v; return { version: vv, project: full(pid) }; }
+  if ((r = path.match(/^\/api\/versions\/(\d+)$/))){ const v = V.find(x => x.id === +r[1]); if (!v) throw new Error('Version not found'); return { version: v }; }
+  if (path === '/api/rates' && m === 'GET') return { rates: dget('rates'), multipliers: dget('mult') };
+  if (path === '/api/rates' && m === 'POST'){ const R2 = dget('rates'), key = (b.trade + '.' + b.item).toLowerCase().replace(/[^a-z0-9.]+/g, '-'); R2.push({ key, ...b, fixed: b.fixed ? 1 : 0, sort: 999, updated_at: nowS(), updated_by_name: 'Ghaly' }); dset('rates', R2); dset('hist', [{ key, item: b.item, old_rate: null, new_rate: b.rate, changed_at: nowS(), changed_by_name: 'Ghaly' }, ...dget('hist')]); return { rate: R2[R2.length - 1] }; }
+  if ((r = path.match(/^\/api\/rates\/(.+)$/))){ const R2 = dget('rates'), x = R2.find(q => q.key === r[1]);
+    if (m === 'DELETE'){ dset('rates', R2.filter(q => q.key !== r[1])); return { ok: true }; }
+    if (b.rate !== undefined && b.rate !== x.rate) dset('hist', [{ key: x.key, item: x.item, old_rate: x.rate, new_rate: b.rate, changed_at: nowS(), changed_by_name: 'Ghaly' }, ...dget('hist')]);
+    Object.assign(x, b.rate !== undefined ? { rate: b.rate } : {}, b.fixed !== undefined ? { fixed: b.fixed ? 1 : 0 } : {}, { updated_at: nowS(), updated_by_name: 'Ghaly' }); dset('rates', R2); return { rate: x }; }
+  if (path === '/api/rate-history') return { history: dget('hist') };
+  if (path === '/api/multipliers'){ dset('mult', b); return { multipliers: b }; }
+  if (path === '/api/users' && m === 'GET') return { users: dget('users') };
+  if (path === '/api/users' && m === 'POST'){ const U = dget('users'); if (U.some(u => u.email === b.email)) throw new Error('That email already has an account'); U.push({ id: id(), name: b.name, email: b.email, role: b.role, active: true }); dset('users', U); return { user: U[U.length - 1] }; }
+  if ((r = path.match(/^\/api\/users\/(\d+)$/))){ const U = dget('users'), u = U.find(x => x.id === +r[1]); Object.assign(u, b.role ? { role: b.role } : {}, b.active !== undefined ? { active: b.active } : {}); dset('users', U); return { user: u }; }
+  throw new Error('Not available in the preview');
+}
+async function api(path, opt = {}) {
+  if (DEMO) return demoApi(path, opt);
+  let r;
+  try { r = await fetch(API + path, { method: opt.method || 'GET', headers: { 'Content-Type': 'application/json', ...(st.token ? { Authorization: 'Bearer ' + st.token } : {}) }, body: opt.body ? JSON.stringify(opt.body) : undefined }); }
+  catch (e) { throw new Error('Cannot reach the Ghaly server — check your internet'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !opt.noAuth) { signOut(true); throw new Error(j.error || 'Please sign in'); }
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+
+/* ---------------- views + routing ---------------- */
+function setView(v){ document.body.classList.remove('v-auth', 'v-app'); if (v) document.body.classList.add('v-' + v); }
+function route(){
+  const h = location.hash.slice(1);
+  if (['boq', 'model', 'both', 'plan'].includes(h)){ if (st.online && !st.cur){ location.hash = 'projects'; return; } setView(st.online ? 'app' : null); return show(h); }
+  show('home');
+  if (st.online && ['projects', 'rates', 'team'].includes(h)){ setView('app'); showPage(h === 'team' && !isAdmin() ? 'projects' : h); return; }
+  setView(null); if (st.online) loadProjects();
+}
+addEventListener('hashchange', route);
+qa('[data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g === 'home'){ history.pushState(null, '', location.pathname); route(); }
+  else if (st.online && b.closest('#home')){ openFromStart(g); } else location.hash = g; }));
+qa('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('.modal').classList.remove('on')));
+qa('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') qa('.modal.on').forEach(m => m.classList.remove('on')); });
+
+function showPage(pg){
+  qa('.page').forEach(p => p.classList.toggle('on', p.id === 'pg-' + pg));
+  qa('.nav .tabs a').forEach(a => a.classList.toggle('on', a.dataset.p === pg));
+  if (pg === 'projects') loadProjects(); if (pg === 'rates') loadRates().then(renderRates); if (pg === 'team') loadUsers();
+}
+
+/* ---------------- work view (shared by both modes) ---------------- */
+function show(m){
+  st.mode = m; document.body.classList.toggle('working', m !== 'home');
+  document.body.classList.remove('m-boq', 'm-model', 'm-both', 'm-plan'); if (m !== 'home') document.body.classList.add('m-' + m);
+  $('vTitle').textContent = { plan: 'Floor plan → 3D', boq: 'BOQ', model: '3D model', both: '3D + BOQ' }[m] || '';
+  if (m === 'home') return;
+  ensureFrames(m); updateSend(); updateOverlay();
+  if (m === 'both' && !st.briefSent) maybeAutoSend();
+}
+function ensureFrames(m){
+  if ((m === 'model' || m === 'both') && !$('fView').src){ st.viewReady = false; $('fView').src = 'viewer.html?hub#' + (st.online ? 'none' : st.project === 'custom' ? 'demo' : st.project); }
+  if (m === 'plan' && !$('fPlan').src){ st.planReady = false; $('fPlan').src = 'plan.html?hub'; }
+  if ((m === 'boq' || m === 'both') && !$('fBoq').src){ st.boqReady = false; $('fBoq').src = 'boq.html?hub'; }
+}
+const post = (fr, msg) => { try { $(fr).contentWindow.postMessage(msg, '*'); } catch (e) {} };
+function updateSend(){
+  const b = $('send'); b.disabled = !(st.viewReady && st.boqReady) || (st.online && !st.cur?.latest_layout && !st.loadedLayout);
+  b.textContent = !st.viewReady ? 'Loading model…' : !st.boqReady ? 'Loading BOQ…' : st.briefSent ? (st.stale ? 'Model changed — update BOQ' : 'Refill BOQ from model') : 'Fill BOQ from model';
+  b.classList.toggle('stale', st.stale);
+  $('bSave3d').classList.toggle('dot', st.dirty); $('bSave3d').disabled = !st.viewReady || !st.loadedLayout;
+}
+function updateOverlay(){ $('noModel').classList.toggle('on', st.online && !!st.cur && !st.cur.latest_layout && !st.loadedLayout && (st.mode === 'model' || st.mode === 'both')); }
+function sendBrief(){ if (st.viewReady) post('fView', { type: 'ghaly:brief-request' }); }
+function maybeAutoSend(){ if (st.mode === 'both' && st.viewReady && st.boqReady && !st.briefSent && (!st.online || st.loadedLayout) && !(st.online && st.cur?.latest_boq)) sendBrief(); }
+$('send').addEventListener('click', sendBrief);
+
+// offline project picker (sample layouts / local file)
+function fillSelects(){
+  if (st.online){
+    const ps = st.projects, pick = ps.some(p => p.id === st.pick) ? st.pick : (+ls.get('ghaly-hub-open') && ps.some(p => p.id === +ls.get('ghaly-hub-open')) ? +ls.get('ghaly-hub-open') : ps[0]?.id);
+    st.pick = pick;
+    $('pSel').innerHTML = ps.map(p => `<option value="${p.id}">${esc(p.name)}${p.client ? ' — ' + esc(p.client) : ''}</option>`).join('') + (canEdit() ? '<option value="new">+ New project…</option>' : '');
+    if (pick) $('pSel').value = pick; else if (canEdit()) $('pSel').value = 'new';
+    return;
+  }
+  const opts = SAMPLES.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('') + (st.custom ? `<option value="custom">${esc(st.custom.name)}</option>` : '') + `<option value="open">Open a layout file…</option>`;
+  for (const s of [$('pSel'), $('pSel2')]){ s.innerHTML = opts; s.value = st.custom && st.project === 'custom' ? 'custom' : st.project; }
+}
+async function loadSample(id){
+  if (id === 'open'){ fillSelects(); st.fileFor = 'offline'; $('lfile').click(); return; }
+  st.project = id; ls.set('ghaly-hub-project', id); fillSelects(); st.briefSent = false; st.stale = false;
+  if (!$('fView').src) return;
+  try { const lay = id === 'custom' ? st.custom.layout : await (await fetch('layouts/' + id + '.json')).json(); post('fView', { type: 'ghaly:load', layout: lay }); toast('Opening ' + (lay.project?.name || 'project')); if (st.mode === 'both') setTimeout(maybeAutoSend, 1500); }
+  catch (e){ toast('Could not open that project'); }
+}
+[$('pSel'), $('pSel2')].forEach(s => s.addEventListener('change', () => {
+  if (st.online){ if (s.value === 'new'){ openNew(); fillSelects(); } else st.pick = +s.value; return; }
+  loadSample(s.value);
+}));
+function openFromStart(mode){
+  if (!st.projects.length || !st.pick){ if (canEdit()){ st.newMode = mode; openNew(); } else toast('No projects yet'); return; }
+  openProject(st.pick, mode);
+}
+$('lfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let j; try { j = JSON.parse(await f.text()); if (!j.walls || !j.rooms) throw 0; } catch (er){ toast('That file is not a Ghaly layout'); return; }
+  if (st.fileFor === 'offline'){ st.custom = { name: j.project?.name || f.name, layout: j }; loadSample('custom'); }
+  else if (st.fileFor === 'new'){ st.newLayout = j; $('nFileName').textContent = f.name; }
+  else if (st.fileFor === 'project'){ useLayoutForProject(j, 'Uploaded ' + f.name); }
+});
+
+/* messages from the 3D model and the BOQ */
+addEventListener('message', e => {
+  const d = e.data || {}; if (typeof d !== 'object') return;
+  const fromView = e.source === $('fView').contentWindow, fromBoq = e.source === $('fBoq').contentWindow;
+  if (fromView && d.type === 'ghaly:viewer-ready'){
+    st.viewReady = true;
+    if (st.online) syncViewer(); else if (st.project === 'custom' && st.custom) post('fView', { type: 'ghaly:load', layout: st.custom.layout });
+    updateSend(); maybeAutoSend();
+  }
+  const fromPlan = e.source === $('fPlan').contentWindow;
+  if (fromPlan && d.type === 'ghaly:plan-ready'){ st.planReady = true; syncPlan(); }
+  if (fromPlan && d.type === 'ghaly:plan-built') planBuilt(d.layout);
+  if (fromBoq && d.type === 'ghaly:boq-ready'){ st.boqReady = true; if (st.online) syncBoq(); updateSend(); maybeAutoSend(); }
+  if (fromView && d.type === 'ghaly:model-total'){ if (st.briefSent && st.modelTotal && d.total !== st.modelTotal) st.stale = true; st.modelTotal = d.total; updateSend(); }
+  if (fromView && d.type === 'ghaly:changed'){ if (st.online && st.loadedLayout){ st.dirty = true; updateSend(); } }
+  if (fromView && d.type === 'ghaly:brief'){ post('fBoq', { type: 'ghaly:brief', brief: d.brief }); st.briefSent = true; st.stale = false; updateSend(); toast('BOQ brief filled from the model'); }
+  if (fromView && d.type === 'ghaly:layout' && st.pendingSave){ const r = st.pendingSave; st.pendingSave = null; r(d); }
+  if (fromBoq && d.type === 'ghaly:boq-total'){
+    $('cBoq').textContent = egp(d.total);
+    if (st.online && st.cur && !d.restored && canEdit() && d.data) saveBoq(d);
+  }
+});
+
+/* divider */
+const dv = $('div');
+dv.addEventListener('pointerdown', e => { dv.setPointerCapture(e.pointerId); document.body.classList.add('dragging'); });
+dv.addEventListener('pointermove', e => { if (!document.body.classList.contains('dragging')) return; const r = document.querySelector('.frames').getBoundingClientRect(), f = Math.min(80, Math.max(25, (e.clientX - r.left) / r.width * 100)); document.documentElement.style.setProperty('--split', f + 'fr'); document.documentElement.style.setProperty('--rest', (100 - f) + 'fr'); });
+dv.addEventListener('pointerup', () => document.body.classList.remove('dragging'));
+
+/* ================= online: sign-in ================= */
+let setupMode = false;
+async function startOnline(){
+  if (!API) return startOffline();
+  if (DEMO){ try { st.token = 'demo'; st.user = (await demoApi('/api/me', {})).user; return enterApp(); } catch (e){ return startOffline(); } }
+  try {
+    if (st.token){ const me = await api('/api/me', { noAuth: true }); st.user = me.user; return enterApp(); }
+  } catch (e) { st.token = null; ls.set('ghaly-token', null); }
+  try { const h = await api('/api/health', { noAuth: true }); setupMode = !!h.needsSetup; } catch (e) { $('aErr').textContent = e.message; }
+  $('aTitle').textContent = setupMode ? 'Set up Ghaly Studio' : 'Sign in';
+  $('aSub').textContent = setupMode ? 'Create the first admin account. You can add the team after.' : 'Use the email and password your admin gave you.';
+  $('aNameF').hidden = !setupMode; $('aGo').textContent = setupMode ? 'Create admin account' : 'Sign in';
+  $('aPass').autocomplete = setupMode ? 'new-password' : 'current-password';
+  setView('auth');
+}
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('aErr').textContent = ''; $('aGo').disabled = true;
+  try {
+    const b = { email: $('aEmail').value.trim(), password: $('aPass').value, name: $('aName').value.trim() };
+    const r = await api(setupMode ? '/api/setup' : '/api/login', { method: 'POST', body: b, noAuth: true });
+    st.token = r.token; st.user = r.user; ls.set('ghaly-token', r.token); $('aPass').value = ''; enterApp();
+  } catch (er){ $('aErr').textContent = er.message; }
+  $('aGo').disabled = false;
+});
+$('aOffline').addEventListener('click', () => startOffline(true));
+function enterApp(){
+  st.online = true; document.body.classList.add('online'); document.body.classList.toggle('ro', !canEdit());
+  const who = (DEMO ? 'Preview — saved in this browser only · ' : '') + st.user.name + ' · ' + st.user.role;
+  $('whoName').textContent = who; qa('.whoN').forEach(e => e.textContent = who); document.body.classList.toggle('admin', isAdmin());
+  loadRates().catch(() => {});
+  const last = +ls.get('ghaly-hub-open'); const h = location.hash.slice(1);
+  if (['boq', 'model', 'both', 'plan'].includes(h) && last) openProject(last, h, true); else route();
+}
+function signOut(quiet){
+  st.token = null; st.user = null; st.online = false; st.cur = null; ls.set('ghaly-token', null);
+  document.body.classList.remove('online', 'ro', 'working'); qa('.modal').forEach(m => m.classList.remove('on'));
+  if (!quiet) toast('Signed out'); history.pushState(null, '', location.pathname); startOnline();
+}
+function startOffline(fromAuth){
+  st.online = false; setView(null); fillSelects();
+  if (fromAuth) history.pushState(null, '', location.pathname);
+  route();
+}
+const openAcct = () => { $('acctInfo').textContent = st.user.name + ' · ' + st.user.email + ' · ' + st.user.role; $('acErr').textContent = ''; $('mAcct').classList.add('on'); };
+$('bAcct').addEventListener('click', openAcct); qa('.acctB').forEach(b => b.addEventListener('click', openAcct));
+$('bOut').addEventListener('click', () => signOut());
+$('bPass').addEventListener('click', async () => { try { await api('/api/me/password', { method: 'POST', body: { password: $('acPass').value } }); $('acPass').value = ''; $('mAcct').classList.remove('on'); toast('Password changed'); } catch (e){ $('acErr').textContent = e.message; } });
+
+/* ================= projects ================= */
+async function loadProjects(){ try { st.projects = (await api('/api/projects')).projects; renderProjects(); fillSelects(); } catch (e){ toast(e.message); } }
+function renderProjects(){
+  const q = $('pSearch').value.trim().toLowerCase(), counts = {};
+  st.projects.forEach(p => counts[p.status] = (counts[p.status] || 0) + 1);
+  $('pChips').innerHTML = `<button data-f="all" class="${st.filter === 'all' ? 'on' : ''}">All<i>${st.projects.length}</i></button>` + STATUS.map(([k, l]) => `<button data-f="${k}" class="${st.filter === k ? 'on' : ''}">${l}<i>${counts[k] || 0}</i></button>`).join('');
+  qa('#pChips button').forEach(b => b.onclick = () => { st.filter = b.dataset.f; renderProjects(); });
+  const list = st.projects.filter(p => (st.filter === 'all' || p.status === st.filter) && (!q || [p.name, p.client, p.location].join(' ').toLowerCase().includes(q)));
+  const pipe = st.projects.filter(p => ['quoted', 'signed', 'on-site'].includes(p.status)).reduce((t, p) => t + (p.boq_total || 0), 0);
+  $('pSum').textContent = st.projects.length ? `${st.projects.length} project${st.projects.length > 1 ? 's' : ''}` + (pipe ? ` · ${egp(pipe)} quoted, signed or on site` : '') : 'Every client, model and BOQ in one place.';
+  $('pTable').querySelector('tbody').innerHTML = list.map(p => `<tr class="row" data-id="${p.id}">
+    <td class="pname"><b>${esc(p.name)}</b><small>${esc([p.client, p.location].filter(Boolean).join(' · ') || '—')}</small></td>
+    <td>${canEdit() ? `<select data-st="${p.id}" aria-label="Status">${STATUS.map(([k, l]) => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<span class="st ${p.status}">${SL[p.status]}</span>`}</td>
+    <td class="n hide-s">${p.area ? Math.round(p.area) + ' m²' : '—'}</td>
+    <td class="n">${egpFull(p.boq_total)}</td>
+    <td class="hide-s">${when(p.updated_at)}</td>
+    <td class="n"><div class="opens"><button class="btn sm" data-open="model">3D</button><button class="btn sm" data-open="boq">BOQ</button><button class="btn sm y" data-open="both">Both</button></div></td></tr>`).join('');
+  $('pEmpty').hidden = list.length > 0; $('pEmpty').textContent = st.projects.length ? 'No projects match.' : 'No projects yet — create the first one.';
+  qa('#pTable [data-open]').forEach(b => b.onclick = () => openProject(+b.closest('tr').dataset.id, b.dataset.open));
+  qa('#pTable [data-st]').forEach(s => s.onchange = async () => { try { await api('/api/projects/' + s.dataset.st, { method: 'PUT', body: { status: s.value } }); const p = st.projects.find(x => x.id === +s.dataset.st); if (p) p.status = s.value; renderProjects(); toast('Status updated'); } catch (e){ toast(e.message); } });
+}
+$('pSearch').addEventListener('input', renderProjects);
+
+// new project
+let newStart = 'none';
+function openNew(){ ['nName', 'nClient', 'nPhone', 'nLoc'].forEach(i => $(i).value = ''); $('nFinish').value = 'Premium'; $('nErr').textContent = ''; $('nFileName').textContent = ''; st.newLayout = null; setStart(st.newMode === 'plan' ? 'plan' : 'none'); $('mNew').classList.add('on'); $('nName').focus(); }
+$('bNew').addEventListener('click', () => { st.newMode = null; openNew(); });
+function setStart(s){ newStart = s; if (s !== 'plan' && st.newMode === 'plan') st.newMode = null; qa('#nStart button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); if (s === 'file'){ st.fileFor = 'new'; $('lfile').click(); } }
+qa('#nStart button').forEach(b => b.onclick = () => setStart(b.dataset.s));
+$('nGo').addEventListener('click', async () => {
+  $('nErr').textContent = ''; const name = $('nName').value.trim(); if (!name){ $('nErr').textContent = 'Give the project a name'; return; }
+  let layout = null;
+  try {
+    if (newStart === 'plan') st.newMode = 'plan';
+    if (newStart === 'file'){ if (!st.newLayout){ $('nErr').textContent = 'Choose a layout file, or pick “None yet”'; return; } layout = st.newLayout; }
+    if (newStart === 'el-obour' || newStart === 'demo') layout = await (await fetch('layouts/' + newStart + '.json')).json();
+    if (layout) layout = { ...layout, project: { ...(layout.project || {}), name, client: $('nClient').value.trim(), location: $('nLoc').value.trim() } };
+    $('nGo').disabled = true;
+    const r = await api('/api/projects', { method: 'POST', body: { name, client: $('nClient').value.trim(), phone: $('nPhone').value.trim(), location: $('nLoc').value.trim(), finish: $('nFinish').value, layout } });
+    $('mNew').classList.remove('on'); toast('Project created'); openProject(r.project.id, st.newMode || (layout ? 'both' : 'boq')); st.newMode = null;
+  } catch (e){ $('nErr').textContent = e.message; }
+  $('nGo').disabled = false;
+});
+
+// open a project in the work view
+async function openProject(id, mode, fromReload){
+  const prevId = st.cur?.id;
+  try { st.cur = (await api('/api/projects/' + id)).project; } catch (e){ toast(e.message); if (fromReload){ location.hash = 'projects'; } return; }
+  if (prevId && prevId !== id && $('fBoq').src){ st.boqReady = false; $('fBoq').src = 'boq.html?hub&p=' + id; }
+  ls.set('ghaly-hub-open', id); st.loadedLayout = null; st.dirty = false; st.briefSent = false; st.stale = false; $('cBoq').textContent = egp(st.cur.boq_total);
+  renderWorkHead(); $('drawer').classList.remove('on');
+  if (location.hash.slice(1) !== mode) location.hash = mode; else route();
+  if (st.viewReady) syncViewer(); if (st.boqReady) syncBoq(); if (st.planReady) syncPlan(); updateOverlay();
+}
+function renderWorkHead(){
+  const p = st.cur; if (!p) return;
+  $('wName').textContent = p.name; $('wMeta').textContent = [p.client, p.finish, p.area ? Math.round(p.area) + ' m²' : ''].filter(Boolean).join(' · ');
+  $('wStatus').innerHTML = STATUS.map(([k, l]) => `<option value="${k}" ${k === p.status ? 'selected' : ''}>${l}</option>`).join('');
+}
+$('wStatus').addEventListener('change', async () => { try { st.cur = (await api('/api/projects/' + st.cur.id, { method: 'PUT', body: { status: $('wStatus').value } })).project; toast('Status: ' + SL[st.cur.status]); } catch (e){ toast(e.message); } });
+async function getVersion(id){ if (!st.vcache[id]) st.vcache[id] = (await api('/api/versions/' + id)).version; return st.vcache[id]; }
+async function syncViewer(){
+  if (!st.cur) return; updateOverlay();
+  if (!st.cur.latest_layout){ updateSend(); return; }
+  try { const v = await getVersion(st.cur.latest_layout); post('fView', { type: 'ghaly:load', layout: v.data }); st.loadedLayout = v.id; st.dirty = false; updateOverlay(); updateSend(); setTimeout(maybeAutoSend, 1200); }
+  catch (e){ toast(e.message); }
+}
+async function syncBoq(){
+  if (!st.cur) return;
+  post('fBoq', { type: 'ghaly:project', project: st.cur });
+  sendRates();
+  if (st.cur.latest_boq){ try { const v = await getVersion(st.cur.latest_boq); post('fBoq', { type: 'ghaly:boq-load', data: v.data }); } catch (e){ toast(e.message); } }
+  else post('fBoq', { type: 'ghaly:boq-clear' });
+}
+function sendRates(){ if (st.rates.length && st.boqReady) post('fBoq', { type: 'ghaly:rates', rates: st.rates, multipliers: st.mult, updated: when(st.rates.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '')) }); }
+
+// saving
+function requestLayout(){ return new Promise((res, rej) => { st.pendingSave = res; post('fView', { type: 'ghaly:layout-request' }); setTimeout(() => { if (st.pendingSave === res){ st.pendingSave = null; rej(new Error('The 3D model did not answer')); } }, 8000); }); }
+$('bSave3d').addEventListener('click', async () => {
+  if (!st.cur) return; $('bSave3d').disabled = true;
+  try { const d = await requestLayout(); const r = await api('/api/projects/' + st.cur.id + '/versions', { method: 'POST', body: { kind: 'layout', label: 'Saved by ' + st.user.name, data: d.layout, area: d.area } });
+    st.cur = r.project; st.loadedLayout = r.version.id; st.vcache[r.version.id] = { id: r.version.id, data: d.layout }; st.dirty = false; renderWorkHead(); renderVersions(); toast('3D model saved to the project'); }
+  catch (e){ toast(e.message); }
+  updateSend();
+});
+async function useLayoutForProject(layout, label){
+  try { const r = await api('/api/projects/' + st.cur.id + '/versions', { method: 'POST', body: { kind: 'layout', label, data: { ...layout, project: { ...(layout.project || {}), name: st.cur.name, client: st.cur.client, location: st.cur.location } } } });
+    st.cur = r.project; renderWorkHead(); syncViewer(); toast('3D model added'); }
+  catch (e){ toast(e.message); }
+}
+async function syncPlan(){
+  if (!st.planReady) return;
+  if (st.online && st.cur){
+    if (st.cur.latest_layout){ try { const v = await getVersion(st.cur.latest_layout); post('fPlan', { type: 'ghaly:plan-edit', layout: v.data }); } catch (e){ toast(e.message); } }
+    else post('fPlan', { type: 'ghaly:plan-new', project: { name: st.cur.name, client: st.cur.client, location: st.cur.location } });
+  } else if (!st.online && st.project === 'custom' && st.custom?.fromPlan) post('fPlan', { type: 'ghaly:plan-edit', layout: st.custom.layout });
+}
+const roomArea = poly => Math.abs(poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+async function planBuilt(layout){
+  if (st.online && st.cur){
+    if (!canEdit()){ toast('Your account cannot save models'); return; }
+    layout.project = { ...(layout.project || {}), name: st.cur.name, client: st.cur.client, location: st.cur.location };
+    const area = Math.round(layout.rooms.filter(r => !/balcon|terrace|roof/i.test(r.name)).reduce((t, r) => t + roomArea(r.poly), 0) * 10) / 10;
+    try { const r = await api('/api/projects/' + st.cur.id + '/versions', { method: 'POST', body: { kind: 'layout', label: st.cur.latest_layout ? 'Walls edited from plan' : 'Traced from floor plan', data: layout, area } });
+      st.cur = r.project; st.vcache[r.version.id] = { id: r.version.id, data: layout }; st.loadedLayout = null; renderWorkHead(); renderVersions(); toast('3D model saved to the project'); }
+    catch (e){ toast('Not saved: ' + e.message); return; }
+    location.hash = 'model'; if (st.viewReady) syncViewer();
+  } else {
+    st.custom = { name: layout.project?.name || 'Traced plan', layout, fromPlan: true }; st.project = 'custom'; fillSelects();
+    location.hash = 'model'; if (st.viewReady) post('fView', { type: 'ghaly:load', layout });
+  }
+}
+$('bFromPlan').addEventListener('click', () => location.hash = 'plan');
+$('bPlanStart').addEventListener('click', () => { if (st.online){ if (canEdit()){ st.newMode = 'plan'; openNew(); } else toast('Your account cannot create projects'); } else location.hash = 'plan'; });
+$('bUpL').addEventListener('click', () => { st.fileFor = 'project'; $('lfile').click(); });
+$('bSample').addEventListener('click', async () => { const lay = await (await fetch('layouts/el-obour.json')).json(); useLayoutForProject(lay, 'Started from El Obour sample'); });
+let boqSaving = false;
+async function saveBoq(d){
+  if (boqSaving) return; boqSaving = true;
+  try { const r = await api('/api/projects/' + st.cur.id + '/versions', { method: 'POST', body: { kind: 'boq', label: d.label || 'BOQ', total: Math.round(d.total), data: d.data } });
+    st.cur = r.project; st.vcache[r.version.id] = { id: r.version.id, data: d.data }; renderVersions(); toast('BOQ saved to the project · ' + egp(d.total)); }
+  catch (e){ toast('BOQ not saved: ' + e.message); }
+  boqSaving = false;
+}
+
+// project drawer: details + saved versions
+$('bProj').addEventListener('click', () => { const dr = $('drawer'); if (dr.classList.toggle('on')) fillDrawer(); });
+$('dClose').addEventListener('click', () => $('drawer').classList.remove('on'));
+$('dPlan').addEventListener('click', () => { $('drawer').classList.remove('on'); location.hash = 'plan'; });
+function fillDrawer(){
+  const p = st.cur; if (!p) return;
+  $('dName').value = p.name; $('dClient').value = p.client || ''; $('dPhone').value = p.phone || ''; $('dLoc').value = p.location || ''; $('dFinish').value = p.finish || 'Premium'; $('dNotes').value = p.notes || '';
+  ['dName', 'dClient', 'dPhone', 'dLoc', 'dFinish', 'dNotes'].forEach(i => $(i).disabled = !canEdit());
+  $('dDel').hidden = !isAdmin(); renderVersions();
+}
+function renderVersions(){
+  const vs = st.cur?.versions || [];
+  $('vList').innerHTML = vs.length ? vs.map(v => `<div class="vitem"><span class="kind ${v.kind}">${v.kind === 'boq' ? 'BOQ' : '3D'}</span><div>${esc(v.label || (v.kind === 'boq' ? 'BOQ' : 'Layout'))}${v.total ? ' · ' + egp(v.total) : ''}<small>${when(v.created_at)} · ${esc(v.created_by_name || '')}${(v.id === st.cur.latest_layout || v.id === st.cur.latest_boq) ? ' · current' : ''}</small></div><button class="btn sm" data-v="${v.id}" data-k="${v.kind}">Open</button></div>`).join('') : '<span style="color:var(--mut)">Nothing saved yet.</span>';
+  qa('#vList [data-v]').forEach(b => b.onclick = async () => {
+    try { const v = await getVersion(+b.dataset.v);
+      if (b.dataset.k === 'layout'){ if (!$('fView').src || !st.viewReady){ location.hash = 'model'; toast('Open it again once the model has loaded'); return; } post('fView', { type: 'ghaly:load', layout: v.data }); st.loadedLayout = v.id; st.dirty = true; toast('Older 3D version opened — Save 3D to make it current'); }
+      else { if (!$('fBoq').src || !st.boqReady){ location.hash = 'boq'; toast('Open it again once the BOQ has loaded'); return; } post('fBoq', { type: 'ghaly:boq-load', data: v.data }); $('cBoq').textContent = egp(v.total); toast('BOQ version opened'); }
+      updateSend(); updateOverlay();
+    } catch (e){ toast(e.message); }
+  });
+}
+$('dSave').addEventListener('click', async () => {
+  try { st.cur = (await api('/api/projects/' + st.cur.id, { method: 'PUT', body: { name: $('dName').value.trim(), client: $('dClient').value.trim(), phone: $('dPhone').value.trim(), location: $('dLoc').value.trim(), finish: $('dFinish').value, notes: $('dNotes').value } })).project;
+    renderWorkHead(); post('fBoq', { type: 'ghaly:project', project: st.cur }); toast('Details saved'); } catch (e){ toast(e.message); }
+});
+let delArm = 0;
+$('dDel').addEventListener('click', async () => {
+  if (Date.now() - delArm > 3000){ delArm = Date.now(); $('dDel').textContent = 'Tap again to delete everything'; setTimeout(() => $('dDel').textContent = 'Delete project', 3000); return; }
+  try { await api('/api/projects/' + st.cur.id, { method: 'DELETE' }); st.cur = null; ls.set('ghaly-hub-open', null); $('drawer').classList.remove('on'); location.hash = 'projects'; toast('Project deleted'); } catch (e){ toast(e.message); }
+});
+
+/* ================= rate library ================= */
+async function loadRates(){ const r = await api('/api/rates'); st.rates = r.rates; st.mult = r.multipliers || {}; sendRates(); }
+const openTrades = new Set();
+function renderRates(){
+  const admin = isAdmin(), q = $('rSearch').value.trim().toLowerCase();
+  $('rSub').textContent = (admin ? 'The prices every BOQ uses. Change a rate once and the next BOQ uses it.' : 'The prices every BOQ uses. Only admins can change them.') + ` ${st.rates.length} items.`;
+  $('mults').innerHTML = ['Economy', 'Mid-range', 'Premium', 'Luxury'].map(f => `<div class="fld"><label for="mu-${f}">${f}</label><input type="number" step="0.05" min="0.1" max="4" id="mu-${f}" data-mu="${f}" value="${st.mult[f] ?? 1}" ${admin ? '' : 'disabled'}></div>`).join('');
+  qa('[data-mu]').forEach(i => i.onchange = async () => { const b = {}; qa('[data-mu]').forEach(x => b[x.dataset.mu] = +x.value); try { st.mult = (await api('/api/multipliers', { method: 'PUT', body: b })).multipliers; sendRates(); toast('Multipliers saved'); } catch (e){ toast(e.message); renderRates(); } });
+  qa('details.trade').forEach(d => d.open ? openTrades.add(d.dataset.t) : openTrades.delete(d.dataset.t));
+  const by = {}; st.rates.forEach(r => (by[r.trade] = by[r.trade] || []).push(r));
+  $('rList').innerHTML = Object.entries(by).map(([t, list]) => {
+    const vis = list.filter(r => !q || (r.item + ' ' + r.item_ar + ' ' + t).toLowerCase().includes(q)); if (!vis.length) return '';
+    return `<details class="trade" data-t="${esc(t)}" ${q || openTrades.has(t) ? 'open' : ''}><summary><b>${esc(t)}</b><span>${esc(list[0].trade_ar || '')} · ${list.length} item${list.length > 1 ? 's' : ''}</span></summary>
+    <div class="scroll"><table class="t stack"><thead><tr><th>Item</th><th>Unit</th><th class="n">Rate (EGP)</th><th>Fixed</th><th class="hide-s">Last change</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>` +
+    vis.map(r => `<tr><td>${esc(r.item)}<span class="ar">${esc(r.item_ar)}</span></td><td>${esc(r.unit)}</td>
+      <td class="n">${admin ? `<input class="rate-in" type="number" min="0" step="50" data-rk="${esc(r.key)}" value="${r.rate}" aria-label="Rate for ${esc(r.item)}">` : Number(r.rate).toLocaleString('en-US')}</td>
+      <td>${admin ? `<input type="checkbox" data-fx="${esc(r.key)}" ${r.fixed ? 'checked' : ''} aria-label="Fixed rate">` : (r.fixed ? '<span class="fx">Fixed</span>' : '')}</td>
+      <td class="hide-s" style="color:var(--mut);font-size:13px">${when(r.updated_at)}${r.updated_by_name ? ' · ' + esc(r.updated_by_name) : ''}</td>
+      ${admin ? `<td class="n"><button class="btn sm" data-rm="${esc(r.key)}" title="Remove from the library">Remove</button></td>` : ''}</tr>`).join('') +
+    (admin ? `<tr class="addrow"><td><input type="text" placeholder="New item (English)" data-add="item"><input type="text" placeholder="Arabic (optional)" data-add="item_ar" style="margin-top:6px"></td><td><input type="text" placeholder="m²" data-add="unit" style="width:90px"></td><td class="n"><input class="rate-in" type="number" min="0" placeholder="0" data-add="rate"></td><td><input type="checkbox" data-add="fixed" aria-label="Fixed rate"></td><td class="hide-s"></td><td class="n"><button class="btn sm y" data-addt="${esc(t)}">Add</button></td></tr>` : '') +
+    `</tbody></table></div></details>`;
+  }).join('') || '<div class="empty">No items match.</div>';
+  qa('[data-rk]').forEach(i => i.onchange = async () => { const v = +i.value; if (!(v >= 0)) { toast('Enter a number'); return; } try { const r = (await api('/api/rates/' + i.dataset.rk, { method: 'PUT', body: { rate: v } })).rate; Object.assign(st.rates.find(x => x.key === r.key), r, { updated_by_name: st.user.name }); sendRates(); toast(r.item + ' → EGP ' + v.toLocaleString('en-US')); renderRates(); } catch (e){ toast(e.message); } });
+  qa('[data-fx]').forEach(i => i.onchange = async () => { try { const r = (await api('/api/rates/' + i.dataset.fx, { method: 'PUT', body: { fixed: i.checked } })).rate; Object.assign(st.rates.find(x => x.key === r.key), r); sendRates(); toast(i.checked ? 'Now a fixed rate' : 'Now scales with finish level'); } catch (e){ toast(e.message); } });
+  qa('[data-rm]').forEach(b => b.onclick = async () => { if (b.dataset.arm !== '1'){ b.dataset.arm = '1'; b.textContent = 'Confirm'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Remove'; }, 3000); return; } try { await api('/api/rates/' + b.dataset.rm, { method: 'DELETE' }); st.rates = st.rates.filter(r => r.key !== b.dataset.rm); sendRates(); renderRates(); toast('Removed'); } catch (e){ toast(e.message); } });
+  qa('[data-addt]').forEach(b => b.onclick = async () => {
+    const row = b.closest('tr'), g = k => row.querySelector(`[data-add="${k}"]`), t = b.dataset.addt, first = by[t][0];
+    const body = { trade: t, trade_ar: first.trade_ar, item: g('item').value.trim(), item_ar: g('item_ar').value.trim(), unit: g('unit').value.trim(), rate: +g('rate').value, fixed: g('fixed').checked };
+    if (!body.item || !body.unit || !(body.rate >= 0) || g('rate').value === ''){ toast('Fill item, unit and rate'); return; }
+    try { await api('/api/rates', { method: 'POST', body }); openTrades.add(t); await loadRates(); renderRates(); toast('Added to ' + t); } catch (e){ toast(e.message); }
+  });
+}
+$('rSearch').addEventListener('input', renderRates);
+$('bHist').addEventListener('click', async () => {
+  try { const h = (await api('/api/rate-history')).history;
+    $('hTable').querySelector('tbody').innerHTML = h.length ? h.map(x => `<tr><td>${when(x.changed_at)}</td><td>${esc(x.item || x.key)}</td><td class="n">${x.old_rate == null ? 'new' : Number(x.old_rate).toLocaleString('en-US')}</td><td class="n">${Number(x.new_rate).toLocaleString('en-US')}</td><td>${esc(x.changed_by_name || '')}</td></tr>`).join('') : '<tr><td colspan="5" style="color:var(--mut)">No changes yet.</td></tr>';
+    $('mHist').classList.add('on'); } catch (e){ toast(e.message); }
+});
+
+/* ================= team ================= */
+async function loadUsers(){ try { st.users = (await api('/api/users')).users; renderUsers(); } catch (e){ toast(e.message); } if (!$('nuPass').value) $('nuPass').value = tempPass(); }
+const tempPass = () => 'Ghaly-' + Math.random().toString(36).slice(2, 8) + Math.floor(Math.random() * 90 + 10);
+function renderUsers(){
+  $('uTable').querySelector('tbody').innerHTML = st.users.map(u => `<tr data-u="${u.id}"><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td>
+    <td><select data-role aria-label="Role" ${u.id === st.user.id ? 'disabled' : ''}>${['admin', 'editor', 'viewer'].map(r => `<option ${r === u.role ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
+    <td><input type="checkbox" data-act ${u.active ? 'checked' : ''} ${u.id === st.user.id ? 'disabled' : ''} aria-label="Active"></td>
+    <td class="n"><button class="btn sm" data-reset>Reset</button></td></tr>`).join('');
+  qa('#uTable tr[data-u]').forEach(tr => {
+    const id = +tr.dataset.u, upd = async (b, msg) => { try { await api('/api/users/' + id, { method: 'PUT', body: b }); toast(msg); loadUsers(); } catch (e){ toast(e.message); loadUsers(); } };
+    tr.querySelector('[data-role]').onchange = e => upd({ role: e.target.value }, 'Role changed');
+    tr.querySelector('[data-act]').onchange = e => upd({ active: e.target.checked }, e.target.checked ? 'Account enabled' : 'Account disabled');
+    tr.querySelector('[data-reset]').onclick = e => { const pw = tempPass(); upd({ password: pw }, 'New password: ' + pw); e.target.closest('td').innerHTML = `<code>${pw}</code>`; };
+  });
+}
+$('bAddUser').addEventListener('click', async () => {
+  $('nuErr').textContent = ''; $('nuErr').classList.remove('ok');
+  try { await api('/api/users', { method: 'POST', body: { name: $('nuName').value.trim(), email: $('nuEmail').value.trim(), role: $('nuRole').value, password: $('nuPass').value } });
+    toast('Added — send them their email and the temporary password'); $('nuErr').textContent = `Give ${$('nuName').value.trim()} this password: ${$('nuPass').value}`; $('nuErr').classList.add('ok'); $('nuName').value = ''; $('nuEmail').value = ''; $('nuPass').value = tempPass(); loadUsers(); }
+  catch (e){ $('nuErr').textContent = e.message; }
+});
+
+/* ---------------- start ---------------- */
+fillSelects();
+if (API) startOnline(); else startOffline();
+}
+</script>
+</body>
+</html>
